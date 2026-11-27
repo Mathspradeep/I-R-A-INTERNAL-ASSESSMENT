@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CIA 1 Student Result Portal</title>
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--fg:#1e1b3a;--mut:#6b6a85;--bd:#dedcf0;--pri:#3b2f8f;--acc:#4a3aa0;--ok:#2e8b57;--bad:#c0392b;--top:#fff2cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12111c;--card:#1c1b2b;--fg:#ebeaf7;--mut:#a09fbb;--bd:#35334d;--pri:#a99cf5;--acc:#6f5fd6;--ok:#4cc38a;--bad:#ef6b5b;--top:#4a4020}}
+:root[data-theme=dark]{--bg:#12111c;--card:#1c1b2b;--fg:#ebeaf7;--mut:#a09fbb;--bd:#35334d;--pri:#a99cf5;--acc:#6f5fd6;--ok:#4cc38a;--bad:#ef6b5b;--top:#4a4020}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px Arial,Helvetica,sans-serif}
+header{padding:16px;text-align:center}h1{margin:0;font-size:20px;color:var(--pri)}header p{margin:4px 0 0;color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;justify-content:center;padding:0 12px 12px;flex-wrap:wrap}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 16px;border-radius:20px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:0 12px 24px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}input{flex:1;min-width:160px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}td.l,th.l{text-align:left}
+th{color:var(--mut);font-size:11px;cursor:pointer;user-select:none}th:hover{color:var(--acc)}
+#tb tr{cursor:pointer}#tb tr:hover{background:var(--bg)}tr.t3{background:var(--top)}
+.f{color:var(--bad);font-weight:bold}.p{color:var(--ok)}
+.pill{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}.pill.PASS{background:#2e8b5722;color:var(--ok)}.pill.RE,.pill.FAIL{background:#c0392b22;color:var(--bad)}.pill.AB{background:#88888833;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.kpi b{display:block;font-size:24px;color:var(--pri)}.kpi span{font-size:12px;color:var(--mut)}
+h3{margin:0 0 10px;font-size:15px}.row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.row .lb{width:130px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .tr{flex:1;background:var(--bg);border-radius:6px;height:18px;overflow:hidden}.row .fl{height:100%;background:var(--acc);border-radius:6px}.row .v{width:90px;flex:none;text-align:right}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+small{color:var(--mut)}
+.b{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}.b.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#stu .card{background:none;border:0;padding:0}
+@media print{:root{--bg:#fff!important;--card:#fff!important;--fg:#000!important;--bd:#bbb!important;--mut:#555!important}header,nav,.noprint,#rank,#ana{display:none!important}}
+</style></head><body>
+<header><h1>KGiSL Institute of Technology</h1><p>CIA 1 Rank List, Result Analysis and Student Portal | B.E. Robotics and Automation, Sec. A | Batch 2026-30</p></header>
+<nav><button class="on" data-t="rank">Rank List</button><button data-t="ana">Result Analysis</button><button data-t="stu">Student Page</button></nav>
+<main>
+<section id="rank">
+<div class="bar"><input id="q" placeholder="Search name or register number"><select id="fl"><option value="all">All students</option><option value="PASS">All clear (pass)</option><option value="RE">Re-appear</option><option value="AB">Absent</option><option value="top10">Top 10</option><option value="short">Attendance below 75%</option></select><select id="bs"><option value="t">Test marks (/60)</option><option value="x">Assignment marks (/40)</option><option value="T">Test + Assignment (/100)</option></select></div>
+<div class="card wrap" style="padding:14px"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<small>Choose the marks shown above: Test (60), Assignment (40) or Test + Assignment (100); total, percentage and rank follow your choice. Result (pass/fail) always uses Test marks. Click a column to sort; click a student to open the student page. A course is passed with 30/60 or more. Attendance is for 15 Sep to 20 Nov (red = below 75%).</small>
+</section>
+<section id="ana" hidden></section>
+<section id="stu" hidden>
+<div class="bar noprint"><button class="b" id="pv">&lsaquo; Prev</button><select id="ss" style="flex:1;min-width:200px"></select><button class="b" id="nx">Next &rsaquo;</button></div>
+<div class="bar noprint"><button class="b pri" id="dl">Download mark statement</button><button class="b" id="pr">Print / Save as PDF</button><button class="b" id="up">Upload photo</button><button class="b" id="rm">Remove photo</button><button class="b" id="bu">Bulk upload photos</button><input type="file" id="f1" accept="image/*" hidden><input type="file" id="fb" accept="image/*" multiple hidden></div>
+<div id="rep" class="rp"></div>
+<p><small class="noprint" id="msg">Photos are kept in this browser only. Bulk upload: name each file with the register number or student name (for example 711726URA101.jpg). The downloaded statement includes the photo.</small></p>
+</section>
+</main>
+<script>
+const RCSS=`.rp{font-family:Arial,Helvetica,sans-serif;color:var(--fg,#1e1b3a);max-width:760px;margin:auto}.rp *{box-sizing:border-box}
+.rp-eye{font-size:10px;letter-spacing:.08em;color:var(--mut,#6b6a85);font-weight:bold;text-transform:uppercase}
+.rp-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.rp-top h1{margin:2px 0;font-size:26px;color:var(--pri,#3b2f8f)}.rp-top p{margin:0;font-size:12px;color:var(--mut,#6b6a85)}
+.rp-badge{font-size:11px;padding:5px 12px;border-radius:14px;background:#2e8b5722;color:#2e8b57;font-weight:bold}.rp-badge.w{background:#c0392b22;color:#c0392b}
+.rp-box{background:var(--card,#fff);border:1px solid var(--bd,#dedcf0);border-radius:14px;padding:16px;margin-bottom:12px}
+.rp-prof{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.rp-ph{width:96px;height:112px;border-radius:12px;object-fit:cover;border:1px solid var(--bd,#dedcf0);flex:none}.rp-ini{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;background:var(--bg,#eceaf8);color:var(--pri,#3b2f8f)}
+.rp-prof h2{margin:2px 0 6px;font-size:24px;color:var(--pri,#3b2f8f)}.rp-prof div{font-size:12px;color:var(--mut,#6b6a85)}.rp-prof .g{flex:1;min-width:200px}.rp-tag{margin-left:auto;align-self:flex-start;font-size:10px;padding:5px 10px;border-radius:8px;background:var(--bg,#eceaf8);color:var(--pri,#3b2f8f);font-weight:bold}
+.rp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}.rp-k .rp-box{margin:0}.rp-k b{display:block;font-size:26px;color:var(--pri,#3b2f8f);margin:6px 0 2px}.rp-k b small{font-size:13px;color:var(--mut,#6b6a85)}.rp-k span{font-size:11px;color:var(--mut,#6b6a85)}
+.rp-bar{height:8px;border-radius:5px;background:var(--bg,#e6e4f3);overflow:hidden;margin-top:8px}.rp-bar i{display:block;height:100%}
+.rp-ms{border-radius:16px;overflow:hidden;border:1px solid var(--bd,#dedcf0);margin-bottom:12px;background:var(--card,#fff)}.rp-mh{background:#3b2f8f;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.rp-mh b{font-size:15px;display:block}.rp-mh span{font-size:10px;opacity:.85}.rp-mh .r{text-align:right}.rp-mh .r b{font-size:15px}
+.rp-ms table{width:100%;border-collapse:collapse;font-size:13px}.rp-ms th{font-size:10px;color:var(--mut,#6b6a85);text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--bd,#dedcf0);text-align:center;cursor:default}.rp-ms td{padding:11px 8px;border-bottom:1px solid var(--bd,#dedcf0);text-align:center}.rp-ms .l{text-align:left}.rp-ms tfoot td{background:#ebe9fa;color:#3b2f8f;font-weight:bold;border:0}
+.rp-pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:bold}.rp-pill.PASS{background:#2e8b5722;color:#2e8b57}.rp-pill.FAIL,.rp-pill.AB{background:#c0392b22;color:#c0392b}.rp-pill.c{background:#d9d5f5;color:#3b2f8f}
+.rp-note{margin:10px;padding:8px 10px;font-size:10.5px;background:var(--bg,#f4f3fb);color:var(--mut,#6b6a85);border-radius:6px}.rp-foot{padding:0 10px 12px;font-size:10px;color:var(--mut,#6b6a85);text-align:right}
+.rp-nx{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.rp-nx .n{width:36px;height:36px;border-radius:8px;background:var(--bg,#eceaf8);color:var(--pri,#3b2f8f);display:flex;align-items:center;justify-content:center;font-weight:bold}.rp-nx div.t{flex:1;min-width:180px}.rp-nx b{font-size:17px;color:var(--pri,#3b2f8f)}.rp-up{background:#f5e6c4;color:#8a5a00;font-size:10px;padding:4px 10px;border-radius:10px;font-weight:bold}`;
+const D={"subs":[["24UTA161","Tamil","Heritage of Tamils","SOWNDARYA J"],["24UEN171","English","Communicative English for Engineers and Professionals - I","SELVI CHANDRAGHANTHAM S"],["24UMA161","Mathematics","Calculus and Matrix Algebra","PRADEEPKUMAR T"],["24UPY172","Physics","Engineering Physics","ANTONY ANANIYA P"],["24UCH173","Chemistry","Materials Chemistry","PRABAKARAN M"],["24UCS171","Python Programming","Python Programming","ASHWIN G"],["24UCS161","Computational Thinking","Computational Thinking","LYDIA MARY"]],"st":[{"r":"711726URA101","n":"AADIBHADRA K A","a":91.67,"t":[53,56,39,52,50,41,47],"x":[40,40,38,40,40,38,38]},{"r":"711726URA102","n":"ABISHA S","a":97.58,"t":[40,55,49,56,56,51,49],"x":[40,40,39,40,40,40,39]},{"r":"711726URA103","n":"AMARNATH R","a":95.7,"t":[50,33,44,33,52,31,18],"x":[40,38,39,38,40,37,39]},{"r":"711726URA104","n":"ASWITH K","a":87.1,"t":[28,30,6,21,36,30,21],"x":[37,37,35,37,38,36,39]},{"r":"711726URA105","n":"BHARATHKUMAR M","a":88.44,"t":[44,37,60,50,40,30,18],"x":[40,36,40,39,39,36,29]},{"r":"711726URA106","n":"CHRISTOPHER RAJ C","a":91.4,"t":[34,41,37,30,33,30,39],"x":[40,40,38,39,36,36,37]},{"r":"711726URA107","n":"DHAKSHIN V","a":93.01,"t":[36,43,31,35,49,35,40],"x":[39,39,38,39,40,37,29]},{"r":"711726URA108","n":"DHANA SRI K","a":98.66,"t":[52,58,47,58,57,41,53],"x":[40,40,39,40,40,38,39]},{"r":"711726URA109","n":"DHARAN KAMALESH E","a":92.2,"t":[15,35,24,30,16,8,33],"x":[39,35,37,35,35,35,0]},{"r":"711726URA110","n":"DHARSHINI P","a":91.13,"t":[43,48,52,56,55,37,22],"x":[40,40,40,40,40,37,39]},{"r":"711726URA111","n":"DHARVIN G","a":89.25,"t":[8,17,19,16,10,12,30],"x":[36,35,36,39,34,36,0]},{"r":"711726URA112","n":"DHINESH BABU V","a":87.1,"t":[31,21,17,18,2,13,13],"x":[37,34,36,40,32,36,33]},{"r":"711726URA113","n":"DINAKARAN T","a":91.67,"t":[48,33,30,37,26,30,31],"x":[40,37,38,40,36,36,39]},{"r":"711726URA114","n":"GOWTHAM S","a":97.85,"t":[57,44,55,55,50,30,37],"x":[40,35,40,40,40,36,39]},{"r":"711726URA115","n":"HARIHARAN M","a":20.97,"t":null,"x":null},{"r":"711726URA116","n":"HRITHI KRISHNA S","a":91.94,"t":[36,48,42,45,53,44,30],"x":[39,37,39,39,40,38,0]},{"r":"711726URA117","n":"JAI KARTHICK S","a":98.92,"t":[32,47,41,34,33,30,30],"x":[39,37,39,38,36,36,40]},{"r":"711726URA118","n":"JAYAPRAKASH R","a":97.85,"t":[46,51,31,51,53,34,36],"x":[40,37,38,39,40,37,38]},{"r":"711726URA119","n":"JITHESH M","a":92.74,"t":[33,39,26,30,26,8,8],"x":[38,34,37,40,36,35,33]},{"r":"711726URA120","n":"KAMALESH T","a":93.55,"t":[30,34,44,47,41,30,37],"x":[38,35,39,39,39,36,29]},{"r":"711726URA121","n":"KANISHK R","a":74.46,"t":[4,37,32,15,5,3,4],"x":[37,34,38,38,33,35,0]},{"r":"711726URA122","n":"KANISHKAR S S","a":84.14,"t":[20,21,3,30,23,15,12],"x":[37,37,35,39,35,36,0]},{"r":"711726URA123","n":"KAUSHIK S","a":92.47,"t":[25,43,26,25,32,32,7],"x":[38,39,37,40,36,36,0]},{"r":"711726URA124","n":"KAVIN J","a":87.63,"t":[23,54,39,30,54,34,14],"x":[37,36,38,39,40,37,39]},{"r":"711726URA125","n":"KAVINESH G","a":87.1,"t":[8,25,16,3,4,4,10],"x":[37,34,36,35,32,35,0]},{"r":"711726URA126","n":"KISHWANTH G","a":92.74,"t":[32,30,16,30,36,16,11],"x":[38,35,36,40,37,36,33]},{"r":"711726URA127","n":"LOKESHSARAN G","a":99.73,"t":[51,52,46,49,56,46,53],"x":[40,38,39,39,40,39,38]},{"r":"711726URA128","n":"MADHAVAN K","a":86.56,"t":[39,32,16,17,45,16,21],"x":[40,37,36,40,40,36,39]},{"r":"711726URA129","n":"MADHEEHA FATHIMA S","a":99.19,"t":[50,52,54,57,55,38,36],"x":[40,38,40,40,40,38,39]},{"r":"711726URA130","n":"MAHALAKSHMI G","a":97.85,"t":[52,54,31,56,48,40,49],"x":[40,39,38,40,40,39,38]},{"r":"711726URA131","n":"MANIKANDAN S","a":93.55,"t":[50,18,49,26,40,30,13],"x":[40,34,39,37,39,36,33]},{"r":"711726URA132","n":"MISHAL FATHIMA M","a":88.71,"t":[23,49,14,31,32,34,13],"x":[39,40,36,39,38,37,38]},{"r":"711726URA133","n":"MITHRA S","a":91.13,"t":[21,41,20,30,50,31,30],"x":[38,35,36,39,40,36,39]},{"r":"711726URA134","n":"MOHAMED ANAS A","a":89.78,"t":[27,28,0,10,10,14,3],"x":[38,37,35,39,35,36,0]},{"r":"711726URA135","n":"MOULEESH S","a":94.62,"t":[42,33,22,15,26,14,22],"x":[40,37,37,40,36,36,39]},{"r":"711726URA136","n":"MYLESHWARAN S","a":100.0,"t":[50,54,56,47,52,31,40],"x":[40,36,40,40,40,36,38]},{"r":"711726URA137","n":"NARENDRA PRASAD B","a":92.74,"t":[38,51,51,35,46,39,42],"x":[40,38,40,40,40,37,0]},{"r":"711726URA138","n":"PRANEETH K","a":81.72,"t":[33,18,6,15,11,5,9],"x":[39,39,35,38,35,36,0]},{"r":"711726URA139","n":"PRATHEESH J","a":80.11,"t":[27,25,3,8,10,13,2],"x":[38,34,35,37,34,36,0]},{"r":"711726URA140","n":"PRAVEENA D","a":100.0,"t":[57,49,60,55,56,52,52],"x":[40,38,40,40,40,40,39]},{"r":"711726URA141","n":"PREETHI S","a":93.55,"t":[58,58,53,56,56,47,45],"x":[40,38,40,39,40,39,39]},{"r":"711726URA142","n":"PREMIKKA K","a":88.71,"t":[57,36,9,25,35,30,8],"x":[40,36,35,39,37,36,0]},{"r":"711726URA143","n":"PRETHIN JEBADOS H","a":87.1,"t":[16,31,13,3,24,6,5],"x":[38,35,36,38,35,35,0]},{"r":"711726URA144","n":"RITHIK K","a":88.98,"t":[45,38,44,30,42,30,30],"x":[40,37,39,39,40,36,35]},{"r":"711726URA145","n":"SANJITH S","a":94.89,"t":[11,30,19,22,16,11,4],"x":[39,36,36,38,34,36,0]},{"r":"711726URA146","n":"SANOJ M","a":88.71,"t":[30,38,32,30,41,32,13],"x":[38,35,38,38,36,37,29]},{"r":"711726URA147","n":"SARAVANAKUMAR S","a":100.0,"t":[40,50,42,37,43,30,30],"x":[40,36,39,40,39,36,39]},{"r":"711726URA148","n":"SHIVAPRANAV S M","a":90.59,"t":[31,49,47,50,55,32,33],"x":[39,37,39,40,40,36,39]},{"r":"711726URA149","n":"SUGAVARSHINI N","a":95.97,"t":[48,57,26,35,46,30,23],"x":[40,38,37,40,40,36,40]},{"r":"711726URA150","n":"SUGITHA G","a":99.19,"t":[40,55,51,45,57,33,32],"x":[40,39,40,40,40,37,38]},{"r":"711726URA151","n":"SYED TANWEER HUSSAIN F","a":85.48,"t":[6,35,12,5,15,30,21],"x":[36,34,36,35,35,36,38]},{"r":"711726URA152","n":"VINOTH V","a":88.71,"t":[28,30,10,7,12,13,30],"x":[38,34,35,35,35,35,0]},{"r":"711726URA153","n":"YASWANTH A G","a":97.58,"t":[42,52,38,46,49,31,45],"x":[40,37,38,40,40,36,39]}]};
+const PASS=30,N=D.subs.length,MAX=60*N,$=i=>document.getElementById(i);
+D.st.forEach(s=>{if(s.t){s.tot=s.t.reduce((a,b)=>a+b,0);s.pct=s.tot/MAX*100;s.fails=s.t.filter(x=>x<PASS).length;s.res=s.fails?'RE':'PASS'}else{s.tot=-1;s.pct=-1;s.fails=N;s.res='AB'}});
+const app=D.st.filter(s=>s.t),ranked=[...D.st].sort((a,b)=>b.tot-a.tot);
+ranked.forEach((s,i)=>{s.rk=s.res==='AB'?'-':(i&&ranked[i-1].tot===s.tot?ranked[i-1].rk:i+1)});
+const RL={PASS:'PASS',RE:'RE-APPEAR',AB:'ABSENT'},ab=x=>x.t?'':'AB';
+let sortK='rk',asc=true,BS='t';
+const BM={t:60,x:40,T:100};
+const bv=(s,i)=>BS=='t'?s.t[i]:BS=='x'?s.x[i]:s.t[i]+s.x[i];
+function setBasis(){const m=BM[BS]*N;D.st.forEach(s=>{if(s.t){s.btot=s.t.reduce((a,_,i)=>a+bv(s,i),0);s.bpct=s.btot/m*100}else{s.btot=-1;s.bpct=-1}});
+ const r=[...D.st].sort((a,b)=>b.btot-a.btot);r.forEach((s,i)=>{s.brk=s.res==='AB'?'-':(i&&r[i-1].btot===s.btot?r[i-1].brk:i+1)})}
+function buildHd(){const cols=[['rk','Rank'],['r','Register No'],['n','Name'],...D.subs.map((s,i)=>['s'+i,s[1].split(' ')[0]]),['tot','Total /'+BM[BS]*N],['pct','%'],['a','Attend. %'],['res','Result'],['fails','Fails']];
+ $('hd').innerHTML=cols.map(c=>`<th data-k="${c[0]}" class="${c[0]=='n'?'l':''}">${c[1]}</th>`).join('')}
+const val=(s,k)=>k=='rk'?(s.brk==='-'?9999:s.brk):k=='tot'?s.btot:k=='pct'?s.bpct:/^s\d$/.test(k)?(s.t?bv(s,+k[1]):-1):s[k];
+function render(){
+ const q=$('q').value.toLowerCase(),f=$('fl').value;
+ let l=D.st.filter(s=>(s.n+s.r).toLowerCase().includes(q)&&(f=='all'||f==s.res||(f=='top10'&&s.brk!=='-'&&s.brk<=10)||(f=='short'&&s.a<75)));
+ l.sort((a,b)=>{let x=val(a,sortK),y=val(b,sortK);return (x>y?1:x<y?-1:0)*(asc?1:-1)});
+ $('tb').innerHTML=l.map(s=>`<tr data-r="${s.r}" class="${s.brk!=='-'&&s.brk<=3?'t3':''}"><td><b>${s.brk}</b></td><td>${s.r}</td><td class="l">${s.n}</td>${s.t?s.t.map((x,i)=>`<td class="${x<PASS?'f':''}">${bv(s,i)}</td>`).join(''):'<td colspan="7"><small>AB</small></td>'}<td>${s.t?s.btot:'AB'}</td><td><b>${s.t?s.bpct.toFixed(2):'AB'}</b></td><td class="${s.a<75?'f':''}">${s.a.toFixed(2)}</td><td><span class="pill ${s.res}">${RL[s.res]}</span></td><td>${s.t?s.fails:7}</td></tr>`).join('')||'<tr><td colspan="15">No students found</td></tr>';
+}
+$('bs').onchange=()=>{BS=$('bs').value;setBasis();buildHd();sortK='rk';asc=true;render()};
+setBasis();buildHd();
+$('hd').onclick=e=>{const k=e.target.dataset.k;if(!k)return;asc=sortK==k?!asc:true;sortK=k;render()};
+$('q').oninput=$('fl').onchange=render;
+$('tb').onclick=e=>{const t=e.target.closest('tr');if(t&&t.dataset.r)openStu(t.dataset.r)};
+function bars(items,fmt){return items.map(i=>`<div class="row"><span class="lb" title="${i[3]||i[0]}">${i[0]}</span><div class="tr"><div class="fl" style="width:${Math.max(0,Math.min(100,i[1]))}%;${i[2]?'background:'+i[2]:''}"></div></div><span class="v">${fmt(i)}</span></div>`).join('')}
+function analysis(){
+ const n=app.length,allc=app.filter(s=>!s.fails).length,avg=app.reduce((a,s)=>a+s.pct,0)/n;
+ const sub=D.subs.map((s,i)=>{const t=app.map(a=>a.t[i]),p=t.filter(x=>x>=PASS).length;
+  return{c:s[1],nm:s[2],p,f:n-p,pc:p/n*100,avg:t.reduce((a,b)=>a+b,0)/n,hi:Math.max(...t),lo:Math.min(...t),a75:t.filter(x=>x>=45).length,ax:app.reduce((a,z)=>a+z.x[i],0)/n,st:s[3]}});
+ const worst=[...sub].sort((a,b)=>a.pc-b.pc)[0],best=[...sub].sort((a,b)=>b.pc-a.pc)[0];
+ const bands=[['90% and above',90,101],['80-90%',80,90],['70-80%',70,80],['60-70%',60,70],['50-60%',50,60],['Below 50%',0,50]].map(b=>[b[0],app.filter(s=>s.pct>=b[1]&&s.pct<b[2]).length]);
+ const fc=[...Array(N+1)].map((_,k)=>[k==0?'Clear all':k+(k==1?' course':' courses'),app.filter(s=>s.fails==k).length]);
+ const aavg=D.st.reduce((a,s)=>a+s.a,0)/D.st.length,short=D.st.filter(s=>s.a<75);
+ const ab2=[['95-100',95,101],['90-95',90,95],['85-90',85,90],['75-85',75,85],['Below 75',0,75]].map(b=>{const g=D.st.filter(s=>s.a>=b[1]&&s.a<b[2]),gm=g.filter(s=>s.t);return[b[0],g.length,gm.length?gm.reduce((a,s)=>a+s.pct,0)/gm.length:0]});
+ const top=ranked.filter(s=>s.rk!=='-').slice(0,5),mn=Math.min(...app.map(s=>s.pct));
+ $('ana').innerHTML=`<div class="kpis">
+ <div class="kpi"><b>${D.st.length}</b><span>On roll (${D.st.length-n} absent)</span></div>
+ <div class="kpi"><b>${allc}</b><span>Cleared all ${N} courses (${(allc/n*100).toFixed(1)}%)</span></div>
+ <div class="kpi"><b>${n-allc}</b><span>Re-appear in 1+ course</span></div>
+ <div class="kpi"><b>${avg.toFixed(2)}%</b><span>Class average (of 420)</span></div>
+ <div class="kpi"><b>${top[0].pct.toFixed(2)}%</b><span>Highest (${top[0].n})</span></div>
+ <div class="kpi"><b>${mn.toFixed(2)}%</b><span>Lowest</span></div>
+ <div class="kpi"><b>${aavg.toFixed(2)}%</b><span>Average attendance</span></div>
+ <div class="kpi"><b>${short.length}</b><span>Attendance below 75%</span></div></div>
+ <div class="card"><h3>Course-wise result (marks out of 60)</h3><div class="wrap"><table><thead><tr><th class="l">Course</th><th>Appeared</th><th>Passed</th><th>Failed</th><th>Pass %</th><th>Avg /60</th><th>Highest</th><th>Lowest</th><th>45+ (75%)</th><th>Avg Assn /40</th><th class="l">Staff in-charge</th></tr></thead><tbody>${sub.map(s=>`<tr><td class="l" title="${s.nm}"><b>${s.c}</b></td><td>${n}</td><td class="p">${s.p}</td><td class="f">${s.f}</td><td><b>${s.pc.toFixed(1)}%</b></td><td>${s.avg.toFixed(1)}</td><td>${s.hi}</td><td>${s.lo}</td><td>${s.a75}</td><td>${s.ax.toFixed(2)}</td><td class="l">${s.st}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="g2"><div class="card"><h3>Pass % by course</h3>${bars(sub.map(s=>[s.c,s.pc,s.pc<60?'var(--bad)':'',s.nm]),i=>i[1].toFixed(1)+'%')}<small>Best: ${best.c} (${best.pc.toFixed(1)}%). Weakest: ${worst.c} (${worst.pc.toFixed(1)}%), ${worst.f} failed.</small></div>
+ <div class="card"><h3>Class average by course (% of 60)</h3>${bars(sub.map(s=>[s.c,s.avg/60*100,'',s.nm]),i=>(i[1]*.6).toFixed(1)+'/60')}</div>
+ <div class="card"><h3>Distribution of overall percentage</h3>${bars(bands.map(b=>[b[0],b[1]/n*100,'',b[0]]),i=>Math.round(i[1]*n/100)+' students')}</div>
+ <div class="card"><h3>Students by number of failed courses</h3>${bars(fc.map(b=>[b[0],b[1]/n*100,b[0]=='Clear all'?'var(--ok)':'var(--bad)',b[0]]),i=>Math.round(i[1]*n/100)+' students')}</div>
+ <div class="card"><h3>Attendance distribution (15 Sep to 20 Nov)</h3>${bars(ab2.map(b=>[b[0],b[1]/D.st.length*100,b[0]=='Below 75'?'var(--bad)':'',b[0]]),i=>Math.round(i[1]*D.st.length/100)+' students')}</div>
+ <div class="card"><h3>Average overall % by attendance band</h3>${bars(ab2.map(b=>[b[0],b[2],'',b[0]]),i=>i[1].toFixed(2)+'%')}<small>Absent student excluded from marks averages.</small></div></div>
+ <div class="card"><h3>Attendance shortage (below 75%)</h3><table><tbody>${short.map(s=>`<tr><td class="l">${s.n}</td><td>${s.r}</td><td class="f">${s.a.toFixed(2)}%</td><td>${s.t?s.pct.toFixed(2)+'%':'Absent'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Top 5 rankers</h3><table><tbody>${top.map(s=>`<tr><td><b>${s.rk}</b></td><td class="l">${s.n}</td><td>${s.r}</td><td><b>${s.tot}</b>/420</td><td>${s.pct.toFixed(2)}%</td></tr>`).join('')}</tbody></table></div>`}
+analysis();render();
+const PH={};
+try{D.st.forEach(x=>{const v=localStorage.getItem('ph:'+x.r);if(v)PH[x.r]=v})}catch(e){}
+const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+function portal(s){
+ const rows=D.subs.map((sb,i)=>{const m=s.t?s.t[i]:null,ok=m!==null&&m>=PASS;
+  return `<tr><td>${i+1}</td><td class="l"><b title="${sb[2]}">${sb[1]}</b></td><td><b>${m===null?'AB':m}</b></td><td>${m===null?'AB':s.x[i]}</td><td>${m===null?'AB':m+s.x[i]}</td><td>${m===null?'-':(m/60*100).toFixed(2)+'%'}</td><td><span class="rp-pill ${ok?'PASS':'FAIL'}">${m===null?'AB':ok?'PASS':'FAIL'}</span></td></tr>`}).join('');
+ const ph=PH[s.r]?`<img class="rp-ph" src="${PH[s.r]}" alt="Photo of ${s.n}">`:`<div class="rp-ph rp-ini">${ini(s.n)}</div>`;
+ const ok=s.res=='PASS',xs=s.t?s.x.reduce((a,b)=>a+b,0):0;
+ return `<div class="rp-top"><div><div class="rp-eye">Academic Year 2026-27 | Student Portal</div><h1>Academic Performance</h1><p>Your CIA marks and attendance at a glance.</p></div><span class="rp-badge ${s.t?'':'w'}">CIA 1 Published</span></div>
+ <div class="rp-box rp-prof">${ph}<div class="g"><div class="rp-eye">Student Profile</div><h2>${s.n}</h2><div>Register No: <b>${s.r}</b> &nbsp;|&nbsp; Class: <b>RA</b> &nbsp;|&nbsp; Class rank: <b>${s.rk}</b> of ${app.length}</div></div><span class="rp-tag">FIRST YEAR [BATCH: 2026-30]</span></div>
+ <div class="rp-k"><div class="rp-box"><div class="rp-eye">CIA 1 Total Marks</div><b>${s.t?s.tot:'AB'} <small>/ ${MAX}</small></b><span>Total marks obtained across ${N} courses</span></div>
+ <div class="rp-box"><div class="rp-eye">Overall Percentage</div><b>${s.t?s.pct.toFixed(2):'AB'}<small>%</small></b><span>CIA 1 aggregate performance</span></div>
+ <div class="rp-box"><div class="rp-eye">Assignment Marks</div><b>${s.t?xs:'AB'} <small>/ ${40*N}</small></b><span>${s.t?'Test + Assignment: '+(s.tot+xs)+' / '+100*N:'Absent'}</span></div>
+ <div class="rp-box"><div class="rp-eye">Attendance</div><b style="${s.a<75?'color:#c0392b':''}">${s.a.toFixed(2)}%</b><div class="rp-bar"><i style="width:${Math.min(s.a,100)}%;background:${s.a<75?'#c0392b':'#2e8b57'}"></i></div><span>Attendance record, 15 Sep to 20 Nov</span></div></div>
+ <div class="rp-ms"><div class="rp-mh"><div><b>KGiSL INSTITUTE OF TECHNOLOGY</b><span>DEPARTMENT OF SCIENCE &amp; HUMANITIES</span></div><div class="r"><b>STUDENT MARK STATEMENT</b><span>CONTINUOUS INTERNAL ASSESSMENT - I</span></div></div>
+ <div style="overflow-x:auto"><table><thead><tr><th>S.No</th><th class="l">Course / Subject</th><th>Test<br>(Max 60)</th><th>Assignment<br>(Max 40)</th><th>Total<br>(Max 100)</th><th>Test %</th><th>Result</th></tr></thead><tbody>${rows}</tbody>
+ <tfoot><tr><td></td><td class="l">GRAND TOTAL</td><td>${s.t?s.tot+' / '+MAX:'AB'}</td><td>${s.t?xs+' / '+40*N:'AB'}</td><td>${s.t?(s.tot+xs)+' / '+100*N:'AB'}</td><td>${s.t?s.pct.toFixed(2)+'%':'-'}</td><td><span class="rp-pill ${s.t?(ok?'PASS':'FAIL'):'AB'}">${s.t?(ok?'PASS':'RE-APPEAR'):'ABSENT'}</span></td></tr></tfoot></table></div>
+ <div class="rp-note">Passing requirement: Minimum 30 marks out of 60 (50%) in each course. Marks below 30 are treated as FAIL. Result is decided on Test marks; Assignment marks (Max 40) are added to give the course total out of 100. AB indicates Absent.</div></div>
+ <div class="rp-box rp-nx"><div class="n">02</div><div class="t"><div class="rp-eye">Next Assessment</div><b>CIA 2</b><div style="font-size:12px;color:var(--mut,#6b6a85)">CIA 2 is yet to be completed. Marks will appear here after the assessment and official publication.</div></div><span class="rp-up">UPCOMING</span></div>`}
+const order=[...D.st].sort((a,b)=>a.n.localeCompare(b.n));
+$('ss').innerHTML=order.map(x=>`<option value="${x.r}">${x.n} (${x.r})</option>`).join('');
+let cur=order[0];
+function openStu(r){cur=D.st.find(x=>x.r==r);$('ss').value=r;$('rep').innerHTML=portal(cur);tab('stu')}
+function tab(t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));['rank','ana','stu'].forEach(id=>$(id).hidden=id!=t)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>b.dataset.t=='stu'?openStu(cur.r):tab(b.dataset.t));
+$('ss').onchange=()=>openStu($('ss').value);
+const step=d=>{const i=order.indexOf(cur)+d;if(order[i])openStu(order[i].r)};$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+const say=t=>$('msg').textContent=t;
+function fit(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=no;im.onload=()=>{const z=240,c=document.createElement('canvas');c.width=c.height=z;const r=Math.max(z/im.width,z/im.height);c.getContext('2d').drawImage(im,(z-im.width*r)/2,(z-im.height*r)/2,im.width*r,im.height*r);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.src=u})}
+function setPh(r,v){if(v)PH[r]=v;else delete PH[r];try{v?localStorage.setItem('ph:'+r,v):localStorage.removeItem('ph:'+r)}catch(e){say('Photo shown now, but this browser would not save it.')}}
+$('up').onclick=()=>$('f1').click();
+$('f1').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{setPh(cur.r,await fit(f));$('rep').innerHTML=portal(cur)}catch(x){say('That file could not be read as an image.')}};
+$('rm').onclick=()=>{setPh(cur.r,null);$('rep').innerHTML=portal(cur)};
+$('bu').onclick=()=>$('fb').click();
+$('fb').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,miss=[];const nk=t=>t.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ for(const f of fs){const b=nk(f.name.replace(/\.[^.]+$/,'')),x=D.st.find(z=>nk(z.r)==b||nk(z.n)==b);if(!x){miss.push(f.name);continue}try{setPh(x.r,await fit(f));ok++}catch(_){miss.push(f.name)}}
+ say(`${ok} photo(s) added.`+(miss.length?` Not matched: ${miss.join(', ')}.`:''));$('rep').innerHTML=portal(cur)};
+$('pr').onclick=()=>{try{window.print()}catch(e){say('Printing is blocked here. Use Download mark statement and print that file.')}};
+let DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+try{if(typeof claude!=='undefined'&&claude.use)claude.use('downloads').then(d=>{if(d)DL=d}).catch(()=>{})}catch(e){}
+$('dl').onclick=async()=>{const doc=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${cur.n} - CIA 1 Mark Statement</title><style>body{margin:20px;background:#f4f3fb}${RCSS}@media print{body{margin:0;background:#fff}}</style></head><body><div class="rp">${portal(cur)}</div></body></html>`;
+ if(!DL){say('Download is not available in this view. Use Print / Save as PDF instead.');return}
+ try{await DL.save({filename:`${cur.r}_${cur.n.replace(/\s+/g,'_')}_CIA1_Mark_Statement.html`,data:doc});say('Mark statement saved.')}catch(e){say(e&&e.code=='declined'?'Download cancelled.':'Download failed. Try Print / Save as PDF.')}};
+
+(function(){const ex=['jpg','png','jpeg','webp'];
+ D.st.forEach(s=>{if(PH[s.r])return;let k=0;
+  const tryNext=()=>{if(k>=ex.length)return;const u='photos/'+s.r+'.'+ex[k++],im=new Image();
+   im.onload=()=>{let v=u;try{const z=240,c=document.createElement('canvas');c.width=c.height=z;const r=Math.max(z/im.width,z/im.height);c.getContext('2d').drawImage(im,(z-im.width*r)/2,(z-im.height*r)/2,im.width*r,im.height*r);v=c.toDataURL('image/jpeg',.85)}catch(e){}
+    if(!PH[s.r]){PH[s.r]=v;if(typeof cur!=='undefined'&&cur&&cur.r==s.r&&!$('stu').hidden)$('rep').innerHTML=portal(cur)}};
+   im.onerror=tryNext;im.src=u};tryNext()})})();
+const st2=document.createElement('style');st2.textContent=RCSS;document.head.appendChild(st2);
+</script></body></html>
